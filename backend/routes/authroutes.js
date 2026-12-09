@@ -10,13 +10,17 @@ router.post("/login", async (req, res) => {
   try {
     const { name, password } = req.body;
 
+    if (!name || !password || !process.env.JWT_SECRET) {
+      return res.status(401).json({ message: "Invalid username or password." });
+    }
+
     const admin = await Admin.findOne({
-      name,
+      name: name.trim(),
     });
 
     if (!admin) {
-      return res.status(400).json({
-        message: "Invalid",
+      return res.status(401).json({
+        message: "Invalid username or password.",
       });
     }
 
@@ -25,11 +29,9 @@ router.post("/login", async (req, res) => {
       admin.password
     );
 
-    console.log("Password Match:", isMatch);
-
     if (!isMatch) {
-      return res.status(400).json({
-        message: "Invalid Password",
+      return res.status(401).json({
+        message: "Invalid username or password.",
       });
     }
 

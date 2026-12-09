@@ -12,17 +12,13 @@ const achievementRoutes = require(
 const uploadroutes = require(
   "./routes/uploadroutes"
 );
+const requireAuth = require("./middleware/requireAuth");
 const galleryRoutes = require(
   "./routes/galleryroutes"
 );
 const app = express();
 app.use(cors());
 app.use(express.json());
-
-app.use(
-  "/api/upload",
-  uploadroutes
-);
 
 const requireDB = async (req, res, next) => {
   try {
@@ -37,6 +33,8 @@ const requireDB = async (req, res, next) => {
 };
 
 app.use(requireDB);
+
+app.use("/api/upload", requireAuth, uploadroutes);
 
 app.use(
   "/api/ach",

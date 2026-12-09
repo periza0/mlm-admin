@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const Gallery = require("../models/gallery");
+const requireAuth = require("../middleware/requireAuth");
 const {
   createReadCache,
   setReadCacheHeaders,
@@ -33,7 +34,7 @@ router.get("/", async (req, res) => {
 });
 
 // POST
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
   try {
     const image = await Gallery.create(req.body);
 
@@ -47,7 +48,7 @@ router.post("/", async (req, res) => {
 });
 
 // DELETE
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, async (req, res) => {
   try {
     await Gallery.findByIdAndDelete(
       req.params.id

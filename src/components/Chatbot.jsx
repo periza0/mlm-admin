@@ -72,7 +72,7 @@ export default function Chatbot() {
         ...current,
         { role: "assistant", text: data.answer },
       ]);
-    } catch (error) {
+    } catch {
       setMessages((current) => [
         ...current,
         {

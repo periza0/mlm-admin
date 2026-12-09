@@ -1,6 +1,12 @@
 import { useState, useEffect } from "react";
 import { API_URL } from "../config";
 import { freshUrl } from "../lib/apiCache";
+
+function authorizationHeader() {
+  const token = localStorage.getItem("token");
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 export default function Admin() {
   const [name, setName] = useState("");
   const [file, setFile] = useState(null);
@@ -67,6 +73,7 @@ const [gallery, setGallery] =
           `${API_URL}/api/upload`,
           {
             method: "POST",
+            headers: authorizationHeader(),
             body: formData,
           }
         );
@@ -83,6 +90,7 @@ const [gallery, setGallery] =
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            ...authorizationHeader(),
           },
           body: JSON.stringify({
             name,
@@ -123,6 +131,7 @@ const [gallery, setGallery] =
         `${API_URL}/api/ach/${id}`,
         {
           method: "DELETE",
+            headers: authorizationHeader(),
         }
       );
 
@@ -144,6 +153,7 @@ const [gallery, setGallery] =
           `${API_URL}/api/upload`,
           {
             method: "POST",
+            headers: authorizationHeader(),
             body: formData,
           }
         );
@@ -161,6 +171,7 @@ const [gallery, setGallery] =
           headers: {
             "Content-Type":
               "application/json",
+            ...authorizationHeader(),
           },
           body: JSON.stringify({
             image: imageUrl,
@@ -183,6 +194,7 @@ const [gallery, setGallery] =
       `${API_URL}/api/gallery/${id}`,
       {
         method: "DELETE",
+        headers: authorizationHeader(),
       }
     );
   

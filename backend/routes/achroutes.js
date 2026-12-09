@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const Achievement = require("../models/ach");
+const requireAuth = require("../middleware/requireAuth");
 const {
   createReadCache,
   setReadCacheHeaders,
@@ -33,7 +34,7 @@ router.get("/", async (req, res) => {
 });
 
 // ADD player
-router.post("/", async (req, res) => {
+router.post("/", requireAuth, async (req, res) => {
   try {
     const player = await Achievement.create(req.body);
 
@@ -46,7 +47,7 @@ router.post("/", async (req, res) => {
   }
 });
 // DELETE player
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireAuth, async (req, res) => {
   try {
     await Achievement.findByIdAndDelete(req.params.id);
 
