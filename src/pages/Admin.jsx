@@ -1,11 +1,7 @@
 import { useState, useEffect } from "react";
 import { API_URL } from "../config";
 import { freshUrl } from "../lib/apiCache";
-
-function authorizationHeader() {
-  const token = localStorage.getItem("token");
-  return token ? { Authorization: `Bearer ${token}` } : {};
-}
+import { authenticatedFetch, clearAdminSession } from "../lib/adminSession";
 
 export default function Admin() {
   const [name, setName] = useState("");
@@ -69,11 +65,10 @@ const [gallery, setGallery] =
   
         formData.append("image", file);
   
-        const uploadResponse = await fetch(
+        const uploadResponse = await authenticatedFetch(
           `${API_URL}/api/upload`,
           {
             method: "POST",
-            headers: authorizationHeader(),
             body: formData,
           }
         );
@@ -84,13 +79,12 @@ const [gallery, setGallery] =
         imageUrl = uploadData.imageUrl;
       }
   
-      const response = await fetch(
+      const response = await authenticatedFetch(
         `${API_URL}/api/ach`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            ...authorizationHeader(),
           },
           body: JSON.stringify({
             name,
@@ -127,11 +121,10 @@ const [gallery, setGallery] =
 
   const deletePlayer = async (id) => {
     try {
-      await fetch(
+      await authenticatedFetch(
         `${API_URL}/api/ach/${id}`,
         {
           method: "DELETE",
-            headers: authorizationHeader(),
         }
       );
 
@@ -149,11 +142,10 @@ const [gallery, setGallery] =
   
         formData.append("image", galleryFile);
   
-        const uploadResponse = await fetch(
+        const uploadResponse = await authenticatedFetch(
           `${API_URL}/api/upload`,
           {
             method: "POST",
-            headers: authorizationHeader(),
             body: formData,
           }
         );
@@ -164,14 +156,13 @@ const [gallery, setGallery] =
         imageUrl = uploadData.imageUrl;
       }
   
-      await fetch(
+      await authenticatedFetch(
         `${API_URL}/api/gallery`,
         {
           method: "POST",
           headers: {
             "Content-Type":
               "application/json",
-            ...authorizationHeader(),
           },
           body: JSON.stringify({
             image: imageUrl,
@@ -190,11 +181,10 @@ const [gallery, setGallery] =
   const deleteGalleryImage = async (
     id
   ) => {
-    await fetch(
+    await authenticatedFetch(
       `${API_URL}/api/gallery/${id}`,
       {
         method: "DELETE",
-        headers: authorizationHeader(),
       }
     );
   
@@ -380,7 +370,7 @@ const [gallery, setGallery] =
 ))}
 <button
   onClick={() => {
-    localStorage.removeItem("token");
+    clearAdminSession();
     window.location.href = "/login";
   }}
 >

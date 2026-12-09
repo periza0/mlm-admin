@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { API_URL } from "../config";
+import { startAdminSession } from "../lib/adminSession";
 export default function Login() {
   const [name, setName] = useState("");
   const [password, setPassword] =
@@ -26,10 +27,7 @@ export default function Login() {
         await response.json();
 
       if (data.token) {
-        localStorage.setItem(
-          "token",
-          data.token
-        );
+        startAdminSession(data.token);
 
         alert("Login Successful");
 
@@ -40,6 +38,8 @@ export default function Login() {
       }
     } catch (error) {
       console.log(error);
+    } finally {
+      setPassword("");
     }
   };
 

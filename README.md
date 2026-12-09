@@ -99,6 +99,8 @@ Create a `.env` file inside the `backend` directory.
 ```env
 MONGO_URI=your_mongodb_connection_string
 JWT_SECRET=your_jwt_secret
+# Keep access tokens short-lived. Defaults to 30m when omitted.
+JWT_EXPIRES_IN=30m
 
 CLOUD_NAME=your_cloudinary_cloud_name
 API_KEY=your_cloudinary_api_key
