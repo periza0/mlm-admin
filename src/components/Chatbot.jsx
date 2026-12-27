@@ -216,7 +216,17 @@ export default function Chatbot() {
                 key={`${message.role}-${index}`}
               >
                 {message.role === "assistant" ? (
-                  <ReactMarkdown>{message.text}</ReactMarkdown>
+                  <ReactMarkdown
+                    components={{
+                      a: ({ href, children }) => (
+                        <a href={href} target="_blank" rel="noreferrer">
+                          {children}
+                        </a>
+                      ),
+                    }}
+                  >
+                    {message.text}
+                  </ReactMarkdown>
                 ) : (
                   message.text
                 )}
