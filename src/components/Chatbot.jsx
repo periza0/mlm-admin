@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import { useLocation } from "react-router-dom";
 import { API_URL, CHAT_API_ENABLED } from "../config";
 import logo from "../assets/logo1.png";
@@ -214,7 +215,11 @@ export default function Chatbot() {
                 className={`club-chat__message club-chat__message--${message.role}${message.isError ? " club-chat__message--error" : ""}`}
                 key={`${message.role}-${index}`}
               >
-                {message.text}
+                {message.role === "assistant" ? (
+                  <ReactMarkdown>{message.text}</ReactMarkdown>
+                ) : (
+                  message.text
+                )}
               </div>
             ))}
             {isLoading && (
