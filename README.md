@@ -4,6 +4,20 @@ https://www.mlmsportsclub.online/
 
 A production-ready full-stack sports club management platform for **MLM Sports Club** featuring a responsive public website, secure admin dashboard, dynamic achievements, gallery management, and optimized backend performance.
 
+## RAG chatbot setup
+
+The club assistant retrieves the three most relevant club-information chunks and
+uses Gemini to create an answer grounded only in those chunks. It runs entirely
+in the existing Node backend: Python is not required in production.
+
+1. Create a Gemini API key, then add `GEMINI_API_KEY` to the backend Vercel
+   project's Production environment variables. Do not put it in the frontend.
+2. Vercel generates the eight document embeddings automatically during each
+   backend deployment. Locally, the equivalent command is `cd backend && npm
+   run generate:embeddings`.
+3. In the frontend Vercel project, set `VITE_API_URL` to the deployed backend
+   URL, then redeploy the frontend. This enables the widget in production.
+
 ## Features
 
 ### Public Website
@@ -109,6 +123,9 @@ API_SECRET=your_cloudinary_api_secret
 ADMIN_NAME=your_admin_username
 # Use a strong, unique password. This value is hashed before it is saved.
 ADMIN_PASSWORD=your_admin_password
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_EMBEDDING_MODEL=gemini-embedding-2
 
 PORT=8000
 ```
