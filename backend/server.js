@@ -16,9 +16,47 @@ const requireAuth = require("./middleware/requireAuth");
 const galleryRoutes = require(
   "./routes/galleryroutes"
 );
+const generateAnswer = require("./utils/generateAnswer");
+const retrieveKnowledge = require("./utils/retrieveKnowledge");
+const embedQuestion = require("./utils/embedQuestion");
+const chatRateLimit = require("./middleware/chatRateLimit");
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: "20kb" }));
+
+app.post("/api/chat", chatRateLimit, async (req, res) => {
+  const question = typeof req.body?.question === "string"
+    ? req.body.question.trim()
+    : "";
+
+  if (!question) {
+    return res.status(400).json({ error: "Please provide a question." });
+  }
+
+  if (question.length > 1200) {
+    return res.status(400).json({
+      error: "Please keep your question under 1,200 characters.",
+    });
+  }
+
+  try {
+    const questionEmbedding = await embedQuestion(question);
+    const retrieved = retrieveKnowledge(question, questionEmbedding, 3);
+    const answer = await generateAnswer(
+      question,
+      retrieved.fixedFacts,
+      retrieved.matches
+    );
+
+    return res.json({ question, answer });
+  } catch (error) {
+    // Do not log secrets or the visitor's question.
+    console.error("Chat request failed:", error.code || "CHAT_REQUEST_FAILED");
+    return res.status(error.code ? 503 : 500).json({
+      error: "Sorry, I couldn't process your question right now.",
+    });
+  }
+});
 
 const requireDB = async (req, res, next) => {
   try {
